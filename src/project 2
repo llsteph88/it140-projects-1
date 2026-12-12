@@ -1,0 +1,138 @@
+# Developer: Laura Stephens
+# Course: IT-140 Introduction to Scripting
+# Assignment: 7-3 Project Two - Text-Based Adventure Game
+
+
+def show_instructions():
+    """Display the game title, objective, and valid player commands."""
+    print("============================================================")
+    print("Welcome to Starlight Citadel: The Astral Eclipse!")
+    print("Collect all 6 Celestial Relics before entering the Eclipse Sanctum,")
+    print("or Malakor the Shadow Weaver will overwhelm you!")
+    print("Move commands: go North, go South, go East, go West")
+    print("Add to Inventory: get 'item name'")
+    print("============================================================")
+
+
+def show_status(current_room, inventory, rooms):
+    """Display the player's current room, inventory list, and visible room item."""
+    print("\n------------------------------------------------------------")
+    print(f"You are in the {current_room}")
+    print(f"Inventory: {inventory}")
+
+    if "item" in rooms[current_room]:
+        print(f"You see a {rooms[current_room]['item']}")
+
+    print("------------------------------------------------------------")
+
+
+def main():
+    """Run the main gameplay loop for the text-based adventure game."""
+    rooms = {
+        "Entry Atrium": {
+            "north": "Grand Gallery",
+            "east": "Clockwork Hall",
+            "south": "Botanical Conservatory",
+            "west": "Archive Library",
+        },
+        "Grand Gallery": {
+            "south": "Entry Atrium",
+            "east": "Celestial Observatory",
+            "item": "Starlight Prism",
+        },
+        "Clockwork Hall": {
+            "west": "Entry Atrium",
+            "north": "Celestial Observatory",
+            "item": "Aether Compass",
+        },
+        "Botanical Conservatory": {
+            "north": "Entry Atrium",
+            "east": "Arcane Vault",
+            "item": "Moonpetal Vial",
+        },
+        "Archive Library": {
+            "east": "Entry Atrium",
+            "north": "Sunforge Chamber",
+            "item": "Runestone Tome",
+        },
+        "Celestial Observatory": {
+            "west": "Grand Gallery",
+            "south": "Clockwork Hall",
+            "item": "Solar Astrolabe",
+        },
+        "Arcane Vault": {
+            "west": "Botanical Conservatory",
+            "east": "Eclipse Sanctum",
+            "item": "Chrono Key",
+        },
+        "Sunforge Chamber": {
+            "south": "Archive Library",
+            "item": "Dawnblade Hilt",
+        },
+        "Eclipse Sanctum": {
+            "west": "Arcane Vault",
+            "villain": "Malakor the Shadow Weaver",
+        },
+    }
+
+    starting_room = "Entry Atrium"
+    villain_room = "Eclipse Sanctum"
+    villain_name = "Malakor the Shadow Weaver"
+    total_items = 6
+
+    current_room = starting_room
+    inventory = []
+
+    show_instructions()
+
+    while True:
+        show_status(current_room, inventory, rooms)
+
+        user_input = input("Enter your move: ").strip()
+        command_parts = user_input.split(maxsplit=1)
+
+        if len(command_parts) < 2:
+            print("Invalid command! Use 'go <direction>' or 'get <item name>'.")
+            continue
+
+        action = command_parts[0].lower()
+        target = command_parts[1].strip()
+
+        if action == "go":
+            direction = target.lower()
+            if direction in rooms[current_room]:
+                current_room = rooms[current_room][direction]
+
+                if current_room == villain_room:
+                    print("\n------------------------------------------------------------")
+                    print(f"You have entered the {villain_room} and face {villain_name}!")
+                    if len(inventory) == total_items:
+                        print(f"Victory! You gathered all {total_items} relics and banished {villain_name}!")
+                    else:
+                        print(f"You entered before collecting all {total_items} relics... {villain_name} defeats you. GAME OVER!")
+                    print("Thanks for playing the game. Hope you enjoyed it.")
+                    break
+            else:
+                print("You can't go that way!")
+
+        elif action == "get":
+            if "item" in rooms[current_room]:
+                room_item = rooms[current_room]["item"]
+                if target.lower() == room_item.lower():
+                    if room_item not in inventory:
+                        inventory.append(room_item)
+                        del rooms[current_room]["item"]
+                        print(f"{room_item} retrieved!")
+                    else:
+                        print(f"You already have the {room_item}!")
+                else:
+                    print(f"Can't get {target}!")
+            else:
+                print("There is no item to get in this room!")
+
+        else:
+            print("Invalid command! Use 'go <direction>' or 'get <item name>'.")
+
+
+if __name__ == "__main__":
+    main()
